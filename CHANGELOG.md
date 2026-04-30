@@ -7,6 +7,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+## [0.0.8] - 2026-04-30
+
 ### Fixed
 
 - Fix issue while sorting and filtering columns to display

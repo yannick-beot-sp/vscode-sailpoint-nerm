@@ -2,7 +2,7 @@
   "name": "vscode-sailpoint-nerm",
   "displayName": "SailPoint Non-Employee Risk Management",
   "description": "Customize SailPoint Non-Employee Risk Management",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "publisher": "yannick-beot-sp",
   "license": "SEE LICENSE IN LICENSE.txt",
   "icon": "resources/nerm.png",
@@ -183,7 +183,7 @@
     "@types/vscode": "^1.95.0",
     "@typescript-eslint/eslint-plugin": "^8.10.0",
     "@typescript-eslint/parser": "^8.7.0",
-    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-cli": "^0.0.11",
     "@vscode/test-electron": "^2.4.1",
     "esbuild": "^0.25.2",
     "eslint": "^9.13.0",
@@ -191,7 +191,7 @@
     "typescript": "^5.6.3"
   },
   "dependencies": {
-    "axios": "^1.7.8",
+    "axios": "^1.15.2",
     "vscode-sailpoint-nerm": "file:"
   }
 }

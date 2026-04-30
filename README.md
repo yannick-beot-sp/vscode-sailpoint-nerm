@@ -109,6 +109,10 @@ You will asked for:
 
 ## Release Notes
 
+### 0.0.8
+
+- Fix issue while sorting and filtering columns to display
+- Filtering NeprofileUser and NeaccessUser users
 
 ### 0.0.7
 

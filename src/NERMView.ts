@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as constants from './constants';
 import { IStoredNode, TreeService } from './services/TreeService';
-import { BaseTreeItem, FolderTreeItem, LinkTreeItem, TenantTreeItem } from './models/TreeModel';
+import { BaseTreeItem, FolderTreeItem, LinkTreeItem, ProfileTreeItem, TenantTreeItem } from './models/TreeModel';
 import { TreeConvert } from './services/TreeConvert';
 import { TenantService } from './services/TenantService';
 import { isBlank, isEmpty } from './utils/stringUtils';
@@ -53,6 +53,9 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
 
         context.subscriptions.push(
             vscode.commands.registerCommand(constants.OPEN_WEBVIEW, this.openWebview, this));
+
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.COPY_PROFILE_TYPE_ID, this.copyProfileTypeId, this));
 
         context.subscriptions.push(
             vscode.window.createTreeView(
@@ -300,6 +303,11 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
             extensionUri: this.extensionUri,
             treeService: this.treeService
         })
+    }
+
+    public async copyProfileTypeId(element: ProfileTreeItem): Promise<void> {
+        if (!element?.profileTypeId) { return }
+        await vscode.env.clipboard.writeText(element.profileTypeId)
     }
 
     refresh(node?: BaseTreeItem): void {

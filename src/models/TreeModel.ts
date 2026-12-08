@@ -183,7 +183,7 @@ export class ProfilesTreeItem extends BaseTreeItem {
 export class ProfileTreeItem extends LinkTreeItem {
     constructor(
         tenantId: string,
-        private readonly profileTypeId: string,
+        public readonly profileTypeId: string,
         label: string
     ) {
         super({
@@ -191,7 +191,7 @@ export class ProfileTreeItem extends LinkTreeItem {
             label,
             path: `/profiles/${profileTypeId}`
         });
-        
+        this.contextValue = "profile"
     }
     iconPath = new vscode.ThemeIcon("extensions");
 }

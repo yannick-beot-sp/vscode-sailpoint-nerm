@@ -95,6 +95,11 @@
       {
         "command": "vscode-sailpoint-nerm.open.webview",
         "title": "Open"
+      },
+      {
+        "command": "vscode-sailpoint-nerm.copy.profile-type-id",
+        "title": "Copy profile type id",
+        "icon": "$(copy)"
       }
     ],
     "menus": {
@@ -121,6 +126,10 @@
         },
         {
           "command": "vscode-sailpoint-nerm.open.webview",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.copy.profile-type-id",
           "when": "never"
         }
       ],
@@ -157,6 +166,10 @@
         {
           "command": "vscode-sailpoint-nerm.remove",
           "when": "view == vscode-sailpoint-nerm.view && (viewItem == folder || viewItem == tenant)"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.copy.profile-type-id",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == profile"
         }
       ]
     }
@@ -178,12 +191,11 @@
     "postinstall": "cd app && npm install"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.9",
     "@types/node": "20.x",
     "@types/vscode": "^1.95.0",
     "@typescript-eslint/eslint-plugin": "^8.10.0",
     "@typescript-eslint/parser": "^8.7.0",
-    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^2.4.1",
     "esbuild": "^0.25.2",
     "eslint": "^9.13.0",
@@ -193,5 +205,9 @@
   "dependencies": {
     "axios": "^1.15.2",
     "vscode-sailpoint-nerm": "file:"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "fsevents": true
   }
 }

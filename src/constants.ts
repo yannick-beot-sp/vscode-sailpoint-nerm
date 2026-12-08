@@ -11,4 +11,5 @@ export const RENAME = `${COMMAND_PREFIX}.rename`;
 export const REFRESH = `${COMMAND_PREFIX}.refresh`;
 export const REMOVE = `${COMMAND_PREFIX}.remove`;
 
+export const COPY_PROFILE_TYPE_ID = `${COMMAND_PREFIX}.copy.profile-type-id`;
 export const OPEN_WEBVIEW = `${COMMAND_PREFIX}.open.webview`;

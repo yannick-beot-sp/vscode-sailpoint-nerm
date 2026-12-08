@@ -7,6 +7,7 @@
   import CirclePlus from "@lucide/svelte/icons/circle-plus";
   import Check from "@lucide/svelte/icons/check";
   import type { Column } from "@tanstack/table-core";
+  import { untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import * as Command from "$lib/components/ui/command/index.js";
   import * as Popover from "$lib/components/ui/popover/index.js";
@@ -30,9 +31,16 @@
   let { column, title, options }: Props<TData, TValue> = $props();
 
   const facets = $derived(column?.getFacetedUniqueValues());
-  const selectedValues = $derived(
-    new SvelteSet(column?.getFilterValue() as string[])
-  );
+  const selectedValues = new SvelteSet<string>();
+
+  // Keep in sync with the table state (restored filters, reset, ...)
+  $effect(() => {
+    const values = (column?.getFilterValue() as string[] | undefined) ?? [];
+    untrack(() => {
+      selectedValues.clear();
+      values.forEach((v) => selectedValues.add(v));
+    });
+  });
 </script>
 
 <Popover.Root>

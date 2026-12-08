@@ -57,7 +57,10 @@ const actionColumn: MyColumnDef<Profile> = {
 export async function getColumns(client: Client, attrs: Attribute[]): Promise<MyColumnDef<Profile>[]> {
     const columns = [...commonColumns]
 
-    columns.push(...attrs.map(x => ({
+    // Profile attributes with the same uid as a common column (e.g. "status") are excluded
+    // to avoid duplicated column ids
+    const commonIds = new Set(commonColumns.map(c => c.id?.toLowerCase()))
+    columns.push(...attrs.filter(x => !commonIds.has(x.uid?.toLowerCase())).map(x => ({
         id: x.uid,
         accessorKey: `attributes.${x.uid}`,
         header: x.label,

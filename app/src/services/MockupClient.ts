@@ -1,7 +1,7 @@
 import type { User } from "src/model/User";
 import { Status } from "src/model/User";
 import type { Client } from "./Client";
-import type { Role } from "src/model/Role";
+import type { Role, RoleType } from "src/model/Role";
 import type { UserRolePair } from "src/model/UserRolePair";
 import type { NewUserRolePair } from "src/model/NewUserRolePair";
 import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState } from "@tanstack/table-core";
@@ -3615,8 +3615,12 @@ export class MockupClient implements Client {
         }
         return []
     }
-    async getRoles(forceRefresh?: boolean): Promise<Role[]> {
+    async getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]> {
         await stall()
+        if (type) {
+            const suffix = type === "NeaccessRole" ? "_neaccess_role" : "_neprofile_role"
+            return roles.filter(r => r.uid.endsWith(suffix));
+        }
         return roles;
     }
 

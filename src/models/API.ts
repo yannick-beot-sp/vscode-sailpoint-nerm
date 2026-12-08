@@ -103,7 +103,13 @@ export interface GetUsersResponse extends PaginatedResponse {
     users: User[]
 }
 
-export interface GetRolesRequest extends PaginatedQueryParams { }
+export interface GetRolesRequest extends PaginatedQueryParams {
+    /** NeaccessRole = Portal, NeprofileRole = Lifecycle */
+    type?: RoleType;
+}
+
+/** NeaccessRole = Portal, NeprofileRole = Lifecycle */
+export type RoleType = "NeprofileRole" | "NeaccessRole";
 
 export interface Role {
     /**
@@ -123,6 +129,11 @@ export interface Role {
     name: string;
 
     groups: string[]
+
+    /**
+     * NeaccessRole = Portal, NeprofileRole = Lifecycle
+     */
+    type?: RoleType;
 }
 
 export interface GetRolesResponse extends PaginatedResponse {

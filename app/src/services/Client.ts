@@ -2,7 +2,7 @@ import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState
 import type { Attribute } from "src/model/Attribute"
 import type { NewUserRolePair } from "src/model/NewUserRolePair"
 import type { Profile } from "src/model/Profile"
-import type { Role } from "src/model/Role"
+import type { Role, RoleType } from "src/model/Role"
 import type { User } from "src/model/User"
 import type { UserRolePair } from "src/model/UserRolePair"
 
@@ -11,7 +11,7 @@ import type { UserRolePair } from "src/model/UserRolePair"
 export interface Client {
     updateUser(user: User): Promise<User>
     getUsers(forceRefresh?: boolean): Promise<User[]>
-    getRoles(forceRefresh?: boolean): Promise<Role[]>
+    getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]>
     getUserRolePairings(args: { user_id?: string, role_id?: string }): Promise<UserRolePair[]>
     addUserRolePairings(args: NewUserRolePair[]): Promise<UserRolePair[]>
     removeUserRolePairing(id: string): Promise<void>

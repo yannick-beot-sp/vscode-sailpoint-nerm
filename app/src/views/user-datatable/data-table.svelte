@@ -35,6 +35,8 @@
     refresh: (forceRefresh?: boolean) => Promise<void>;
     meta?: any;
     filters?: FacetedFilter[];
+    /** Called when the column filters change (e.g. to filter in the backend) */
+    onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
   };
 
   let {
@@ -45,6 +47,7 @@
     refresh,
     meta,
     filters,
+    onColumnFiltersChange,
   }: Props = $props();
   let pagination = $state<PaginationState>(
     client.getPaginationState() ?? { pageIndex: 0, pageSize: 10 }
@@ -89,6 +92,7 @@
         columnFilters = updater;
       }
       client.setColumnFiltersState(tableId, $state.snapshot(columnFilters));
+      onColumnFiltersChange?.($state.snapshot(columnFilters));
     },
     onColumnVisibilityChange: (updater) => {
       if (typeof updater === "function") {

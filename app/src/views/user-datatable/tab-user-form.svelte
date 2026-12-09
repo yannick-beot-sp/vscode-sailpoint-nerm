@@ -13,6 +13,7 @@
   import Select from "$lib/components/simple-select/select.svelte";
   import { Switch } from "$lib/components/ui/switch/index.js";
   import { copyText } from "$lib/utils";
+  import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
 
   import type { StatusValue, User } from "src/model/User";
   import { Status } from "src/model/User";
@@ -28,6 +29,7 @@
 
   let { user = $bindable(), client, updateRow }: Props = $props();
 
+  let errorMessage = $state("");
   let statusChecked = $state(user.status === Status.Active);
   let statusLabel: StatusValue = $derived(statusChecked ? Status.Active: Status.Disabled);
 
@@ -48,16 +50,20 @@
     initialValues: user,
     extend: [reporter, validator({ schema })],
     onSubmit: async (values) => {
-      console.log(values);
-
-      //@ts-ignore
-      await client.updateUser({
-        ...values,
-        id: user.id,
-      });
-      user = { ...user, ...values };
-      updateRow(user);
-      toast.success("User updated");
+      errorMessage = "";
+      try {
+        //@ts-ignore
+        await client.updateUser({
+          ...values,
+          id: user.id,
+        });
+        user = { ...user, ...values };
+        updateRow(user);
+        toast.success("User updated");
+      } catch (e: any) {
+        errorMessage = `Unable to update the user: ${e?.message ?? e}`;
+        toast.error(errorMessage);
+      }
     },
   });
   let isTouched = $state(false),
@@ -144,6 +150,7 @@
       </ValidationMessage>
     </div>
   </div>
+  <div class="mb-4"><ErrorAlert message={errorMessage} /></div>
   <Button type="submit" {disabled}>Save</Button>
 </form>
 

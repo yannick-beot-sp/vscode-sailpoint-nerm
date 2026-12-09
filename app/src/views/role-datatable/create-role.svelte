@@ -9,6 +9,7 @@
   import { Label } from "$lib/components/ui/label/index.js";
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import Select from "$lib/components/simple-select/select.svelte";
+  import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
   import TagsInput from "$lib/components/tags-input/tags-input.svelte";
 
   interface Props {
@@ -29,6 +30,7 @@
   let type = $state<RoleType>("NeaccessRole");
   let groups = $state<string[]>([]);
   let saving = $state(false);
+  let errorMessage = $state("");
 
   const canSave = $derived(name.trim().length > 0 && !saving);
 
@@ -47,11 +49,13 @@
     uid = "";
     type = "NeaccessRole";
     groups = [];
+    errorMessage = "";
   }
 
   async function save() {
     if (!canSave) return;
     saving = true;
+    errorMessage = "";
     try {
       const role = await client.createRole({
         name: name.trim(),
@@ -64,7 +68,8 @@
       reset();
       await onCreated?.(role);
     } catch (e: any) {
-      toast.error(`Unable to create the role: ${e?.message ?? e}`);
+      errorMessage = `Unable to create the role: ${e?.message ?? e}`;
+      toast.error(errorMessage);
     } finally {
       saving = false;
     }
@@ -72,7 +77,12 @@
 </script>
 
 <Toaster />
-<Sheet.Root bind:open>
+<Sheet.Root
+  bind:open
+  onOpenChange={(o) => {
+    if (!o) errorMessage = "";
+  }}
+>
   <Sheet.Trigger
     class={buttonVariants({ size: "sm", class: "mr-2 h-8" })}
   >
@@ -115,6 +125,8 @@
         <Label for="role-groups">Groups</Label>
         <TagsInput id="role-groups" bind:value={groups} />
       </div>
+
+      <ErrorAlert message={errorMessage} />
 
       <Button type="submit" disabled={!canSave}>Create</Button>
     </form>

@@ -7,6 +7,7 @@
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import Autocomplete from "$lib/components/combobox/combobox.svelte";
   import { Label } from "$lib/components/ui/label";
+  import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
 
   import type { Client } from "src/services/Client";
   import type { Profile } from "src/model/Profile";
@@ -83,7 +84,14 @@
         updatedProfile[accessor] = value;
       }
     }
-    await client.updateProfile(updatedProfile);
+    errorMessage = "";
+    try {
+      await client.updateProfile(updatedProfile);
+    } catch (e: any) {
+      errorMessage = `Unable to update the profile: ${e?.message ?? e}`;
+      toast.error(errorMessage);
+      return;
+    }
     updated = false;
     const mergedAttributes = {
       ...profile.attributes,
@@ -92,6 +100,8 @@
     updateRow({ ...profile, ...updatedProfile, attributes: mergedAttributes });
     toast.success("Profile updated");
   }
+
+  let errorMessage = $state("");
 
   let isOpen = $state(open);
   let selectedAttribute = $state<string>();
@@ -133,7 +143,12 @@
 
 <Toaster />
 
-<Sheet.Root bind:open={isOpen}>
+<Sheet.Root
+  bind:open={isOpen}
+  onOpenChange={(o) => {
+    if (!o) errorMessage = "";
+  }}
+>
   {#if !hidden}
     <Sheet.Trigger
       class={buttonVariants({
@@ -222,6 +237,7 @@
         </div>
       {/if}
     </div>
+    <ErrorAlert message={errorMessage} />
     {#if edit}
       <Sheet.Footer>
         <Button type="submit" disabled={!updated} onclick={async () => save()}

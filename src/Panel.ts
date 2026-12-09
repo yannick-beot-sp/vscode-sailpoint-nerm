@@ -160,8 +160,26 @@ export class Panel {
                 console.error(`Panel: Invalid command ${command}`)
                 return
             }
-            const response = await handler.handle(payload)
-            this._panel.webview.postMessage({ command, requestId, payload: response });
+            try {
+                const response = await handler.handle(payload)
+                this._panel.webview.postMessage({ command, requestId, payload: response });
+            } catch (e: any) {
+                const data = e?.response?.data
+                let msg: string = e?.message ?? String(e)
+                if (data && typeof data === "object") {
+                    const details = data.errors && typeof data.errors === "object"
+                        ? Object.entries(data.errors)
+                            .map(([field, errs]) => `${field}: ${Array.isArray(errs) ? errs.join(", ") : errs}`)
+                            .join("; ")
+                        : ""
+                    const base = data.error ?? msg
+                    msg = details ? `${base} (${details})` : base
+                } else if (typeof data === "string" && data) {
+                    msg = data
+                }
+                console.error(`Panel: command ${command} failed`, msg)
+                this._panel.webview.postMessage({ command, requestId, error: msg });
+            }
         },
             null,
             this._disposables

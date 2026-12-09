@@ -12,6 +12,7 @@
   import type { Item } from "$lib/components/Item";
   import type { Client } from "src/services/Client";
   import { onMount } from "svelte";
+  import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
   import { compare } from "$lib/utils/stringUtils";
 
   interface listItem<T> {
@@ -52,6 +53,7 @@
   }
 
   let { role, client }: Props = $props();
+  let errorMessage = $state("");
 
   // Manage the display of the Spinner or the list
   let loading = $state(true);
@@ -136,9 +138,20 @@
   }
   async function save() {
     console.log(">save", items);
+    errorMessage = "";
+    try {
+      await doSave();
+    } catch (e: any) {
+      errorMessage = `Unable to update the members: ${e?.message ?? e}`;
+      toast.error(errorMessage);
+    }
+  }
+  async function doSave() {
     const rolesToRemove = items.filter((x) => x.status === "Deleted" && !x.new);
     for (const element of rolesToRemove) {
       await client.removeUserRolePairing(element.original.id);
+      // already removed: do not try again if a later step fails
+      items = items.filter((x) => x !== element);
     }
 
     const rolesToAdd = items.filter((x) => x.status === "Added" && x.new);
@@ -269,6 +282,7 @@
     <div class="flex justify-center gap-3">No member</div>
   {/if}
 {/if}
+<div class="mt-5"><ErrorAlert message={errorMessage} /></div>
 <Button onclick={save} class="mt-5" disabled={!updated}>Save</Button>
 
 <style>

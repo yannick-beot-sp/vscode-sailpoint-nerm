@@ -1,5 +1,5 @@
 import { AxiosInstance } from 'axios';
-import { AddUserRolePairingsRequest, AddUserRolePairingsResponse, Attribute, AttributeOption, DeleteProfileRequest, DeleteUserRequest, DeleteUserResponse, ErrorMessages, ErrorResponse, GetAttributeOptionsRequest, GetAttributeOptionsResponse, GetAttributesRequest, GetAttributesResponse, GetProfilesRequest, GetProfilesResponse, GetProfileTypeResponse, GetProfileTypesRequest, GetProfileTypesResponse, GetRolesRequest, GetRolesResponse, GetUserRolePairingsRequest, GetUserRolePairingsResponse, GetUsersRequest, GetUsersResponse, isError, PaginatedData, Profile, ProfileType, RemoveUserRolePairingsRequest, RemoveUserRolePairingsResponse, Role, UpdateProfileRequest, UpdateProfileResponse, UpdateUserRequest, UpdateUserResponse, User, UserRole } from '../models/API';
+import { CreateRoleRequest, CreateRoleResponse, AddUserRolePairingsRequest, AddUserRolePairingsResponse, Attribute, AttributeOption, DeleteProfileRequest, DeleteUserRequest, DeleteUserResponse, ErrorMessages, ErrorResponse, GetAttributeOptionsRequest, GetAttributeOptionsResponse, GetAttributesRequest, GetAttributesResponse, GetProfilesRequest, GetProfilesResponse, GetProfileTypeResponse, GetProfileTypesRequest, GetProfileTypesResponse, GetRolesRequest, GetRolesResponse, GetUserRolePairingsRequest, GetUserRolePairingsResponse, GetUsersRequest, GetUsersResponse, isError, PaginatedData, Profile, ProfileType, RemoveUserRolePairingsRequest, RemoveUserRolePairingsResponse, Role, UpdateProfileRequest, UpdateProfileResponse, UpdateUserRequest, UpdateUserResponse, User, UserRole } from '../models/API';
 
 export class NERMClient {
     constructor(private readonly axios: AxiosInstance) {
@@ -32,6 +32,11 @@ export class NERMClient {
             _metadata: response.data._metadata,
             data: response.data.roles
         }
+    }
+
+    public async createRole(request: CreateRoleRequest): Promise<Role> {
+        const response = await this.axios.post<CreateRoleResponse>("role", request)
+        return response.data.role
     }
 
     /////////////////////////////

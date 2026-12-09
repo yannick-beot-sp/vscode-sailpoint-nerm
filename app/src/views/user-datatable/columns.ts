@@ -9,6 +9,8 @@ import SortableHeader from "./sortable-header.svelte";
 
 export type MyColumnDef<TData> = ColumnDef<TData> & {
     isVisibleByDefault?: boolean;
+    /** The column is never displayed: it only exists to support a filter (e.g. done by the backend) */
+    filterOnly?: boolean;
 };
 
 export const columns: MyColumnDef<User>[] = [

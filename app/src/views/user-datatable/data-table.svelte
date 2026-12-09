@@ -21,7 +21,7 @@
   import { createVisibilityMap } from "$lib/dataTableUtils";
   import type { MyColumnDef } from "./columns";
   import type { Client } from "src/services/Client";
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { Input } from "$lib/components/ui/input";
   import { RotateCw, X } from "lucide-svelte";
   import { Button } from "$lib/components/ui/button";
@@ -37,6 +37,8 @@
     filters?: FacetedFilter[];
     /** Called when the column filters change (e.g. to filter in the backend) */
     onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
+    /** Extra content displayed at the beginning of the toolbar (e.g. a "New" button) */
+    toolbar?: Snippet;
   };
 
   let {
@@ -48,6 +50,7 @@
     meta,
     filters,
     onColumnFiltersChange,
+    toolbar,
   }: Props = $props();
   let pagination = $state<PaginationState>(
     client.getPaginationState() ?? { pageIndex: 0, pageSize: 10 }
@@ -153,7 +156,13 @@
   onMount(async () => {
     const visibilityState = await client.getTableVisibilityState(tableId);
     if (visibilityState) {
-      columnVisibility = visibilityState;
+      columnVisibility = {
+        ...visibilityState,
+        // A filter-only column must stay hidden whatever the persisted state
+        ...Object.fromEntries(
+          columns.filter((c) => c.filterOnly && c.id).map((c) => [c.id, false])
+        ),
+      };
     }
     const columnFiltersState = await client.getColumnFiltersState(tableId);
     if (columnFiltersState) {
@@ -166,6 +175,7 @@
 
 <div>
   <div class="flex items-center py-4">
+    {@render toolbar?.()}
     <Input
       placeholder="Filter..."
       value={globalFilter}

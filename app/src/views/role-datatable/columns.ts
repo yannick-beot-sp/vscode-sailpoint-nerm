@@ -1,6 +1,5 @@
 import type { ColumnDef } from "@tanstack/table-core";
 import type { User } from "src/model/User";
-import type { Role } from "src/model/Role";
 import { renderComponent } from "$lib/components/ui/data-table";
 import Actions from "./actions.svelte";
 import SortableHeader from "../user-datatable/sortable-header.svelte";
@@ -8,6 +7,8 @@ import SortableHeader from "../user-datatable/sortable-header.svelte";
 
 export type MyColumnDef<TData> = ColumnDef<TData> & {
     isVisibleByDefault?: boolean;
+    /** The column is never displayed: it only exists to support a filter */
+    filterOnly?: boolean;
 };
 
 export const columns: MyColumnDef<User>[] = [
@@ -22,20 +23,13 @@ export const columns: MyColumnDef<User>[] = [
     },
     {
         id: "type",
-        // The API does not return the type: it is deduced from the uid suffix
-        accessorFn: (row) => {
-            const r = row as unknown as Role;
-            if (r.type) return r.type;
-            if (r.uid?.endsWith("_neaccess_role")) return "NeaccessRole";
-            if (r.uid?.endsWith("_neprofile_role")) return "NeprofileRole";
-            return undefined;
-        },
+        // The API does not return the type of a role (and the uid is user-defined, so it can't be used to deduce it).
+        // This column is never displayed: it only supports the "Type" faceted filter, which is done by the backend
+        // (see role-datatable.svelte)
+        accessorFn: () => undefined,
         header: "Type",
-        cell: ({ getValue }) => {
-            const v = getValue();
-            return v === "NeaccessRole" ? "Portal" : v === "NeprofileRole" ? "Lifecycle" : (v ?? "");
-        },
-        // Filtering is done by the backend (see role-datatable.svelte)
+        filterOnly: true,
+        enableHiding: false,
         filterFn: () => true
     },
     {

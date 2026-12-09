@@ -3,6 +3,7 @@ import { NERMClient } from './services/NERMClient';
 import { GetAllUsersQuery } from './commands/GetAllUsersQuery';
 import { IRequest, IRequestHandler } from './commands/interfaces';
 import { GetAllRolesQuery } from './commands/GetAllRolesQuery';
+import { CreateRoleCommand } from './commands/CreateRoleCommand';
 import { GetAllUserRolePairingsQuery } from './commands/GetAllUserRolePairingsQuery';
 import { RemoveRoleFromUser } from './commands/RemoveRoleFromUser';
 import { AddUserRolePairingsCommand } from './commands/AddUserRolePairingsCommand';
@@ -134,6 +135,7 @@ export class Panel {
         this.register(
             new GetAllUsersQuery(params.tenantId, params.client),
             new GetAllRolesQuery(params.tenantId, params.client),
+            new CreateRoleCommand(params.tenantId, params.client),
             new GetAllUserRolePairingsQuery(params.client),
             new AddUserRolePairingsCommand(params.client),
             new RemoveRoleFromUser(params.client),

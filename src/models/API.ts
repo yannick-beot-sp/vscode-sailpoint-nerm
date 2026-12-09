@@ -140,6 +140,22 @@ export interface GetRolesResponse extends PaginatedResponse {
     roles: Role[]
 }
 
+export interface NewRole {
+    name: string;
+    uid: string;
+    /** NeaccessRole = Portal, NeprofileRole = Lifecycle */
+    type: RoleType;
+    groups?: string[];
+}
+
+export interface CreateRoleRequest {
+    role: NewRole
+}
+
+export interface CreateRoleResponse {
+    role: Role
+}
+
 export interface UserRole {
     /**
     * uuid

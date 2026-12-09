@@ -2,7 +2,7 @@ import type { User } from "src/model/User";
 import type { Client } from "./Client";
 import { messageHandler } from "./MessageHandler";
 import { Messenger } from "./Messenger";
-import type { Role, RoleType } from "src/model/Role";
+import type { NewRole, Role, RoleType } from "src/model/Role";
 import type { UserRolePair } from "src/model/UserRolePair";
 import type { NewUserRolePair } from "src/model/NewUserRolePair";
 import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState } from "@tanstack/table-core";
@@ -36,6 +36,10 @@ export class VsCodeClient implements Client {
 
     async getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]> {
         return await messageHandler.request<Role[]>("getAllRoles", { forceRefresh, type })
+    }
+
+    async createRole(role: NewRole): Promise<Role> {
+        return await messageHandler.request<Role>("createRole", $state.snapshot(role))
     }
 
     async getUsers(forceRefresh?: boolean): Promise<User[]> {

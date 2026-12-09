@@ -6,6 +6,7 @@
   import type { ColumnFiltersState } from "@tanstack/table-core";
   import { ClientFactory } from "../../services/ClientFactory";
   import Spinner from "$lib/components/Spinner.svelte";
+  import CreateRole from "./create-role.svelte";
   import { filters } from "./faceted-filters";
 
   const tableId = "role";
@@ -60,5 +61,9 @@
     {tableId}
     {filters}
     {onColumnFiltersChange}
-  />
+  >
+    {#snippet toolbar()}
+      <CreateRole {client} onCreated={() => getData(true)} />
+    {/snippet}
+  </DataTable>
 {/if}

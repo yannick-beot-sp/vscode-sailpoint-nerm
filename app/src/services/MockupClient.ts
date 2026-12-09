@@ -1,7 +1,7 @@
 import type { User } from "src/model/User";
 import { Status } from "src/model/User";
 import type { Client } from "./Client";
-import type { Role, RoleType } from "src/model/Role";
+import type { NewRole, Role, RoleType } from "src/model/Role";
 import type { UserRolePair } from "src/model/UserRolePair";
 import type { NewUserRolePair } from "src/model/NewUserRolePair";
 import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState } from "@tanstack/table-core";
@@ -3614,6 +3614,18 @@ export class MockupClient implements Client {
             return getRandomUserRolePairsForRoles(this.users, this.userRoleCount, role_id)
         }
         return []
+    }
+    async createRole(role: NewRole): Promise<Role> {
+        await stall()
+        const newRole: Role = {
+            id: crypto.randomUUID(),
+            uid: role.uid,
+            name: role.name,
+            groups: role.groups ?? [],
+            type: role.type,
+        }
+        roles.push(newRole)
+        return newRole
     }
     async getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]> {
         await stall()

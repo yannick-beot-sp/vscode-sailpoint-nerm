@@ -4,7 +4,9 @@ export function createVisibilityMap<T>(columnDefs: MyColumnDef<T>[]): Record<str
   const visibilityMap: Record<string, boolean> = {};
 
   for (const columnDef of columnDefs) {
-    if (columnDef.id && columnDef.enableHiding !== false) {
+    if (columnDef.id && columnDef.filterOnly) {
+      visibilityMap[columnDef.id] = false;
+    } else if (columnDef.id && columnDef.enableHiding !== false) {
       visibilityMap[columnDef.id] = columnDef.isVisibleByDefault ?? true;
     }
   }

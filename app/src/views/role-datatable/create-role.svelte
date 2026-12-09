@@ -32,7 +32,12 @@
   let saving = $state(false);
   let errorMessage = $state("");
 
-  const canSave = $derived(name.trim().length > 0 && !saving);
+  const canSave = $derived(
+    name.trim().length > 0 &&
+      uid.trim().length > 0 &&
+      groups.length > 0 &&
+      !saving,
+  );
 
   function computeUid(value: string): string {
     return value.trim().toLowerCase().replace(/\s+/g, "_");
@@ -59,7 +64,7 @@
     try {
       const role = await client.createRole({
         name: name.trim(),
-        uid: uid.trim() || computeUid(name),
+        uid: uid.trim(),
         type,
         groups: $state.snapshot(groups),
       });
@@ -112,8 +117,8 @@
       </div>
 
       <div class="flex flex-col gap-2">
-        <Label for="role-uid">Uid</Label>
-        <Input id="role-uid" bind:value={uid} />
+        <Label for="role-uid">Uid *</Label>
+        <Input id="role-uid" bind:value={uid} required />
       </div>
 
       <div class="flex flex-col gap-2">
@@ -122,7 +127,7 @@
       </div>
 
       <div class="flex flex-col gap-2">
-        <Label for="role-groups">Groups</Label>
+        <Label for="role-groups">Groups * (at least one)</Label>
         <TagsInput id="role-groups" bind:value={groups} />
       </div>
 

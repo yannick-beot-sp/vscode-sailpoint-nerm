@@ -3,7 +3,6 @@
   import type { Role } from "src/model/Role";
   import * as Sheet from "$lib/components/ui/sheet/index.js";
   import { buttonVariants } from "$lib/components/ui/button/index.js";
-  import { Toaster } from "$lib/components/ui/sonner/index.js";
   import { Label } from "$lib/components/ui/label/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import type { Client } from "src/services/Client";
@@ -19,7 +18,6 @@
   let { role, client, updateRow }: Props = $props();
 </script>
 
-<Toaster />
 <Sheet.Root>
   <Sheet.Trigger
     class={buttonVariants({

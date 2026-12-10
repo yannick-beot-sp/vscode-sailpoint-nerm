@@ -4,7 +4,6 @@
   import type { User } from "src/model/User";
   import * as Sheet from "$lib/components/ui/sheet/index.js";
   import { buttonVariants } from "$lib/components/ui/button/index.js";
-  import { Toaster } from "$lib/components/ui/sonner/index.js";
   import * as Tabs from "$lib/components/ui/tabs/index.js";
   import UserForm from "./tab-user-form.svelte";
   import TabRoleList from "./tab-role-list.svelte";
@@ -20,7 +19,6 @@
   let { user, client, updateRow }: Props = $props();
 </script>
 
-<Toaster />
 <Sheet.Root>
   <Sheet.Trigger
     class={buttonVariants({

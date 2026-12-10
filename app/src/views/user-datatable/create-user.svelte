@@ -7,12 +7,11 @@
   import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { Label } from "$lib/components/ui/label/index.js";
-  import { Toaster } from "$lib/components/ui/sonner/index.js";
   import Select from "$lib/components/simple-select/select.svelte";
   import TagsInput from "$lib/components/tags-input/tags-input.svelte";
   import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
 
-  interface Props {
+  interface reProps {
     client: Client;
     onCreated?: (user: User) => void | Promise<void>;
   }
@@ -114,7 +113,6 @@
   }
 </script>
 
-<Toaster />
 <Sheet.Root
   bind:open
   onOpenChange={(o) => {

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { toast } from "svelte-sonner";
-  import { Eye, Pen, CirclePlus } from "lucide-svelte";
+  import { Eye, Pen, CirclePlus, Search, X } from "lucide-svelte";
+  import { Input } from "$lib/components/ui/input/index.js";
 
   import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
   import * as Sheet from "$lib/components/ui/sheet/index.js";
-  import { Toaster } from "$lib/components/ui/sonner/index.js";
   import Autocomplete from "$lib/components/combobox/combobox.svelte";
   import { Label } from "$lib/components/ui/label";
   import ErrorAlert from "$lib/components/error-alert/error-alert.svelte";
@@ -93,6 +93,7 @@
       return;
     }
     updated = false;
+    addedKeys = [];
     const mergedAttributes = {
       ...profile.attributes,
       ...updatedProfile.attributes,
@@ -118,6 +119,34 @@
     return [...sorted, ...addedKeys.filter((k) => keys.includes(k))];
   });
 
+  let searchText = $state("");
+
+  function valueToString(v: unknown): string {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "object") {
+      try {
+        return JSON.stringify(v);
+      } catch {
+        return String(v);
+      }
+    }
+    return String(v);
+  }
+
+  // Filter on technical name, label or value (newly added attributes stay visible)
+  let filteredKeys = $derived.by(() => {
+    const q = searchText.trim().toLowerCase();
+    if (!q) return displayedKeys;
+    return displayedKeys.filter((k) => {
+      if (addedKeys.includes(k)) return true;
+      return (
+        k.toLowerCase().includes(q) ||
+        (getAttributeDisplayName(k) ?? "").toLowerCase().includes(q) ||
+        valueToString(profile.attributes?.[k]).toLowerCase().includes(q)
+      );
+    });
+  });
+
   let attributesMap = $derived.by(() => {
     let attributesMap = new Map<string, boolean>();
     if (profile.attributes) {
@@ -131,7 +160,7 @@
   let newAttributeItems: Item[] = $derived(
     attributes
       .filter((x) => !attributesMap.has(x.uid))
-      .map((x) => ({ label: x.label, value: x.uid }))
+      .map((x) => ({ label: `${x.label} (${x.uid})`, value: x.uid }))
       .sort((a, b) => compare(a.label, b.label))
   );
 
@@ -154,12 +183,15 @@
   }
 </script>
 
-<Toaster />
 
 <Sheet.Root
   bind:open={isOpen}
   onOpenChange={(o) => {
-    if (!o) errorMessage = "";
+    if (!o) {
+      errorMessage = "";
+      addedKeys = [];
+      searchText = "";
+    }
   }}
 >
   {#if !hidden}
@@ -214,7 +246,28 @@
         <ViewSystemAttributes {profile}></ViewSystemAttributes>
       {/if}
       {#if profile.attributes}
-        {#each displayedKeys as key (key)}
+        <div class="relative">
+          <Search
+            class="absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="text"
+            placeholder="Search attribute or value"
+            class="pl-8 pr-8"
+            bind:value={searchText}
+          />
+          {#if searchText}
+            <button
+              type="button"
+              aria-label="Clear search"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              onclick={() => (searchText = "")}
+            >
+              <X class="size-4" />
+            </button>
+          {/if}
+        </div>
+        {#each filteredKeys as key (key)}
           <div class="grid grid-cols-4 items-center gap-4">
             <Label for={key} class="text-right col-span-2"
               >{getAttributeDisplayName(key)} ({key})</Label

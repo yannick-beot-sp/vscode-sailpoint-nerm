@@ -15,11 +15,13 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Add locale for user edition
 - New command to copy profile type ID
 - Add filter for roles based on type
+- Add filter for profile attributes
 
 ### Fixed
 
 - Better error management
 - Exclude common properties and ignore attributes with the same name as common attributes (`status`, `id_proofing_status`, `id`, `name`)
+- Fix toaster that was changing line height
 
 ### Security
 

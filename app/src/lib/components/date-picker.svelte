@@ -1,10 +1,6 @@
 <script lang="ts">
   import { Calendar as CalendarIcon } from "lucide-svelte";
-  import {
-    type DateValue,
-    getLocalTimeZone,
-    today,
-  } from "@internationalized/date";
+  import { type DateValue, getLocalTimeZone } from "@internationalized/date";
   import type { WithElementRef } from "bits-ui";
   import { cn } from "$lib/utils.js";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -35,7 +31,9 @@
   let valueDate = $derived(parseDateString(value, dateFormat));
 
   function getValue() {
-    return valueDate ?? today(getLocalTimeZone());
+    // Do not preselect today when empty: selecting an already selected date
+    // would not trigger any change. The calendar opens on today by default.
+    return valueDate;
   }
 
   function setValue(newValue: DateValue) {

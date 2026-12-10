@@ -1,6 +1,7 @@
 import type { User } from "src/model/User";
 import { Status } from "src/model/User";
 import type { Client } from "./Client";
+import type { Delegation, NewDelegation } from "src/model/Delegation";
 import type { NewRole, Role, RoleType } from "src/model/Role";
 import type { UserRolePair } from "src/model/UserRolePair";
 import type { NewUserRolePair } from "src/model/NewUserRolePair";
@@ -3596,6 +3597,20 @@ export class MockupClient implements Client {
         }))
 
     }
+    async getDelegations(_args: { delegator_id?: string; delegate_id?: string; }): Promise<Delegation[]> {
+        await stall()
+        return []
+    }
+
+    async addDelegation(delegation: NewDelegation): Promise<Delegation> {
+        await stall()
+        return { ...delegation, id: crypto.randomUUID() }
+    }
+
+    async removeDelegation(id: string): Promise<void> {
+        await stall()
+    }
+
     async removeUserRolePairing(id: string): Promise<void> {
         await stall()
         // do nothing

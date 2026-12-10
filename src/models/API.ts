@@ -208,6 +208,41 @@ export interface RemoveUserRolePairingsRequest {
 export interface RemoveUserRolePairingsResponse {
 }
 
+export interface Delegation {
+    id: string;
+    /** user who delegates */
+    delegator_id: string;
+    /** user who receives the delegation */
+    delegate_id: string;
+    expiration?: string;
+    expired?: boolean;
+}
+
+export interface GetDelegationsRequest extends PaginatedQueryParams {
+    delegate_id?: string;
+    delegator_id?: string;
+}
+
+export interface GetDelegationsResponse extends PaginatedResponse {
+    delegations: Delegation[]
+}
+
+export interface AddDelegationRequest {
+    delegation: {
+        delegator_id: string;
+        delegate_id: string;
+        expiration?: string;
+    }
+}
+
+export interface AddDelegationResponse {
+    delegation: Delegation
+}
+
+export interface RemoveDelegationRequest {
+    id: string
+}
+
 export interface UpdateUserRequest {
     user: User
 }

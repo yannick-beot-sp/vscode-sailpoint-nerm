@@ -1,4 +1,5 @@
 import { AxiosInstance } from 'axios';
+import { AddDelegationRequest, AddDelegationResponse, Delegation, GetDelegationsRequest, GetDelegationsResponse, RemoveDelegationRequest } from '../models/API';
 import { CreateRoleRequest, CreateRoleResponse, AddUserRolePairingsRequest, AddUserRolePairingsResponse, Attribute, AttributeOption, DeleteProfileRequest, DeleteUserRequest, DeleteUserResponse, ErrorMessages, ErrorResponse, GetAttributeOptionsRequest, GetAttributeOptionsResponse, GetAttributesRequest, GetAttributesResponse, GetProfilesRequest, GetProfilesResponse, GetProfileTypeResponse, GetProfileTypesRequest, GetProfileTypesResponse, GetRolesRequest, GetRolesResponse, GetUserRolePairingsRequest, GetUserRolePairingsResponse, GetUsersRequest, GetUsersResponse, isError, PaginatedData, Profile, ProfileType, RemoveUserRolePairingsRequest, RemoveUserRolePairingsResponse, Role, UpdateProfileRequest, UpdateProfileResponse, UpdateUserRequest, UpdateUserResponse, User, UserRole } from '../models/API';
 
 export class NERMClient {
@@ -82,6 +83,34 @@ export class NERMClient {
 
     /////////////////////////////
     // #endregion UserRolePairings
+    /////////////////////////////
+
+    /////////////////////////////
+    // #region Delegations
+    /////////////////////////////
+
+    public async getDelegations(request: GetDelegationsRequest): Promise<PaginatedData<Delegation>> {
+        const response = await this.axios.get<GetDelegationsResponse | ErrorResponse>("delegations", { params: request })
+        if (isError(response.data)) {
+            throw new Error(response.data.error);
+        }
+        return {
+            _metadata: response.data._metadata,
+            data: response.data.delegations ?? []
+        }
+    }
+
+    public async addDelegation(request: AddDelegationRequest): Promise<Delegation> {
+        const response = await this.axios.post<AddDelegationResponse>("delegations", request)
+        return response.data.delegation
+    }
+
+    public async removeDelegation(request: RemoveDelegationRequest): Promise<void> {
+        await this.axios.delete(`delegations/${request.id}`)
+    }
+
+    /////////////////////////////
+    // #endregion Delegations
     /////////////////////////////
 
     /////////////////////////////

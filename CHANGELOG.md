@@ -7,6 +7,22 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+### Added
+
+- Manage delegation of users
+- New command for role creation
+- New command to copy profile type ID
+- Add filter for role based on type
+
+### Fixed
+
+- Better error management
+- Exclude common properties and ignore attributes with the same name as common attributes (`status`, `id_proofing_status`, `id`, `name`)
+
+### Security
+
+- Upgrade dependencies
+
 ## [0.0.8] - 2026-04-30
 
 ### Fixed

@@ -7,6 +7,9 @@ import { CreateRoleCommand } from './commands/CreateRoleCommand';
 import { GetAllUserRolePairingsQuery } from './commands/GetAllUserRolePairingsQuery';
 import { RemoveRoleFromUser } from './commands/RemoveRoleFromUser';
 import { AddUserRolePairingsCommand } from './commands/AddUserRolePairingsCommand';
+import { GetAllDelegationsQuery } from './commands/GetAllDelegationsQuery';
+import { AddDelegationCommand } from './commands/AddDelegationCommand';
+import { RemoveDelegationCommand } from './commands/RemoveDelegationCommand';
 import { UpdateUserCommand } from './commands/UpdateUserCommand';
 import { DeleteUserCommand } from './commands/DeleteUserCommand';
 import { TreeService } from './services/TreeService';
@@ -139,6 +142,9 @@ export class Panel {
             new GetAllUserRolePairingsQuery(params.client),
             new AddUserRolePairingsCommand(params.client),
             new RemoveRoleFromUser(params.client),
+            new GetAllDelegationsQuery(params.client),
+            new AddDelegationCommand(params.client),
+            new RemoveDelegationCommand(params.client),
             new UpdateUserCommand(params.client),
             new DeleteUserCommand(params.client),
             new GetTableVisibilityStateQuery(params.tenantId, params.treeService),

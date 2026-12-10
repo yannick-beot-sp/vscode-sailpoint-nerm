@@ -1,6 +1,7 @@
 import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState } from "@tanstack/table-core"
 import type { Attribute } from "src/model/Attribute"
 import type { NewUserRolePair } from "src/model/NewUserRolePair"
+import type { Delegation, NewDelegation } from "src/model/Delegation"
 import type { Profile } from "src/model/Profile"
 import type { NewRole, Role, RoleType } from "src/model/Role"
 import type { User } from "src/model/User"
@@ -17,6 +18,9 @@ export interface Client {
     addUserRolePairings(args: NewUserRolePair[]): Promise<UserRolePair[]>
     removeUserRolePairing(id: string): Promise<void>
     deleteUser(id: string): Promise<void>
+    getDelegations(args: { delegator_id?: string, delegate_id?: string }): Promise<Delegation[]>
+    addDelegation(delegation: NewDelegation): Promise<Delegation>
+    removeDelegation(id: string): Promise<void>
 
     /**
      * VisibilityState - which gives the visible column - is stored permanently by "tenant/table"

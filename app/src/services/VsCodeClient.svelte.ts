@@ -6,6 +6,7 @@ import type { NewRole, Role, RoleType } from "src/model/Role";
 import type { UserRolePair } from "src/model/UserRolePair";
 import type { NewUserRolePair } from "src/model/NewUserRolePair";
 import type { ColumnFiltersState, PaginationState, SortingState, VisibilityState } from "@tanstack/table-core";
+import type { Delegation, NewDelegation } from "src/model/Delegation";
 import type { Profile } from "src/model/Profile";
 import type { Attribute } from "src/model/Attribute";
 
@@ -32,6 +33,18 @@ export class VsCodeClient implements Client {
 
     async getUserRolePairings(args: { user_id?: string; role_id?: string; }): Promise<UserRolePair[]> {
         return await messageHandler.request<UserRolePair[]>("getAllUserRolePairings", args)
+    }
+
+    async getDelegations(args: { delegator_id?: string; delegate_id?: string; }): Promise<Delegation[]> {
+        return await messageHandler.request<Delegation[]>("getAllDelegations", args)
+    }
+
+    async addDelegation(delegation: NewDelegation): Promise<Delegation> {
+        return await messageHandler.request<Delegation>("addDelegation", { delegation })
+    }
+
+    async removeDelegation(id: string): Promise<void> {
+        await messageHandler.request<void>("removeDelegation", { id })
     }
 
     async getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]> {

@@ -105,6 +105,18 @@
 
   let isOpen = $state(open);
   let selectedAttribute = $state<string>();
+  // Attributes added during this edition, in order of addition
+  let addedKeys = $state<string[]>([]);
+
+  // Existing attributes sorted alphabetically, then the newly added ones
+  // in order of addition, just above the attribute selector
+  let displayedKeys = $derived.by(() => {
+    const keys = Object.keys(profile.attributes ?? {});
+    const sorted = keys
+      .filter((k) => !addedKeys.includes(k))
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    return [...sorted, ...addedKeys.filter((k) => keys.includes(k))];
+  });
 
   let attributesMap = $derived.by(() => {
     let attributesMap = new Map<string, boolean>();
@@ -135,6 +147,7 @@
         };
       }
 
+      addedKeys = [...addedKeys, selectedAttribute];
       selectedAttribute = undefined;
       updated = true;
     }
@@ -201,7 +214,7 @@
         <ViewSystemAttributes {profile}></ViewSystemAttributes>
       {/if}
       {#if profile.attributes}
-        {#each Object.keys(profile.attributes).sort( (a, b) => a.localeCompare( b, undefined, { sensitivity: "base" } ) ) as key}
+        {#each displayedKeys as key (key)}
           <div class="grid grid-cols-4 items-center gap-4">
             <Label for={key} class="text-right col-span-2"
               >{getAttributeDisplayName(key)} ({key})</Label

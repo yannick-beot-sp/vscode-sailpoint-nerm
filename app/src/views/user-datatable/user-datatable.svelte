@@ -6,6 +6,7 @@
   import { ClientFactory } from "../../services/ClientFactory";
   import Spinner from "$lib/components/Spinner.svelte";
   import { filters } from "./faceted-filters";
+  import CreateUser from "./create-user.svelte";
 
   let client = ClientFactory.getClient();
   let users: User[] = $state<User[]>([]);
@@ -45,5 +46,9 @@
     refresh={getData}
     tableId="user"
     {filters}
-  />
+  >
+    {#snippet toolbar()}
+      <CreateUser {client} onCreated={() => getData(true)} />
+    {/snippet}
+  </DataTable>
 {/if}

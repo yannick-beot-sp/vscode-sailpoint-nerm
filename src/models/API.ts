@@ -243,6 +243,30 @@ export interface RemoveDelegationRequest {
     id: string
 }
 
+export interface NewUser {
+    name: string
+    email: string
+    login: string
+    type: UserTypeValue
+    /** Not required for NeprofileUser */
+    profile_id?: string
+    title?: string
+    status?: Status | "Pending"
+    group_strings?: string
+    locale?: string
+    /** Not required for NeprofileUser */
+    password?: string
+    sailpoint_identity_id?: string
+}
+
+export interface CreateUserRequest {
+    user: NewUser
+}
+
+export interface CreateUserResponse {
+    user: User
+}
+
 export interface UpdateUserRequest {
     user: User
 }

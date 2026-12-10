@@ -1,4 +1,4 @@
-import type { User } from "src/model/User";
+import type { NewUser, User } from "src/model/User";
 import type { Client } from "./Client";
 import { messageHandler } from "./MessageHandler";
 import { Messenger } from "./Messenger";
@@ -57,6 +57,10 @@ export class VsCodeClient implements Client {
 
     async getUsers(forceRefresh?: boolean): Promise<User[]> {
         return await messageHandler.request<User[]>("getUsers", { forceRefresh })
+    }
+
+    async createUser(user: NewUser): Promise<User> {
+        return await messageHandler.request<User>("createUser", $state.snapshot(user))
     }
 
     async updateUser(user: User): Promise<User> {

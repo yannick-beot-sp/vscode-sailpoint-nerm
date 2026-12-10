@@ -10,6 +10,7 @@ import { AddUserRolePairingsCommand } from './commands/AddUserRolePairingsComman
 import { GetAllDelegationsQuery } from './commands/GetAllDelegationsQuery';
 import { AddDelegationCommand } from './commands/AddDelegationCommand';
 import { RemoveDelegationCommand } from './commands/RemoveDelegationCommand';
+import { CreateUserCommand } from './commands/CreateUserCommand';
 import { UpdateUserCommand } from './commands/UpdateUserCommand';
 import { DeleteUserCommand } from './commands/DeleteUserCommand';
 import { TreeService } from './services/TreeService';
@@ -145,6 +146,7 @@ export class Panel {
             new GetAllDelegationsQuery(params.client),
             new AddDelegationCommand(params.client),
             new RemoveDelegationCommand(params.client),
+            new CreateUserCommand(params.client),
             new UpdateUserCommand(params.client),
             new DeleteUserCommand(params.client),
             new GetTableVisibilityStateQuery(params.tenantId, params.treeService),

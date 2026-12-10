@@ -11,8 +11,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Manage delegation of users
 - New command for role creation
+- New command for user creation
+- Add locale for user edition
 - New command to copy profile type ID
-- Add filter for role based on type
+- Add filter for roles based on type
 
 ### Fixed
 

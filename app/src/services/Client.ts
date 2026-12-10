@@ -4,12 +4,13 @@ import type { NewUserRolePair } from "src/model/NewUserRolePair"
 import type { Delegation, NewDelegation } from "src/model/Delegation"
 import type { Profile } from "src/model/Profile"
 import type { NewRole, Role, RoleType } from "src/model/Role"
-import type { User } from "src/model/User"
+import type { NewUser, User } from "src/model/User"
 import type { UserRolePair } from "src/model/UserRolePair"
 
 
 
 export interface Client {
+    createUser(user: NewUser): Promise<User>
     updateUser(user: User): Promise<User>
     getUsers(forceRefresh?: boolean): Promise<User[]>
     getRoles(forceRefresh?: boolean, type?: RoleType): Promise<Role[]>

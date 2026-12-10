@@ -1,4 +1,4 @@
-import type { User } from "src/model/User";
+import type { NewUser, User } from "src/model/User";
 import { Status } from "src/model/User";
 import type { Client } from "./Client";
 import type { Delegation, NewDelegation } from "src/model/Delegation";
@@ -3575,6 +3575,24 @@ export class MockupClient implements Client {
 
     async setTableVisibilityState(tableName: string, visibilityState: VisibilityState): Promise<void> {
         //Do Nothing
+    }
+
+    async createUser(user: NewUser): Promise<User> {
+        await stall()
+        const newUser = {
+            id: crypto.randomUUID(),
+            uid: user.login,
+            name: user.name,
+            email: user.email,
+            type: user.type,
+            title: user.title,
+            status: user.status ?? Status.Active,
+            login: user.login,
+            locale: user.locale,
+            group_strings: user.group_strings ?? "",
+        } as User
+        this.users.push(newUser)
+        return newUser
     }
 
     async updateUser(user: User): Promise<User> {

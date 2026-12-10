@@ -21,7 +21,7 @@ export const filters: FacetedFilter[] = [
         columnName: "type",
         title: "Type",
         options: [{
-            label: "Lifecyle User",
+            label: "Lifecycle User",
             value: UserType.NeprofileUser,
             icon: RefreshCw
         }, {

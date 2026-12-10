@@ -12,6 +12,19 @@ export const UserType = {
 
 export type UserTypeValue = typeof UserType[keyof typeof UserType];
 
+export interface NewUser {
+    name: string;
+    email: string;
+    login: string;
+    type: UserTypeValue;
+    profile_id?: string;
+    title?: string;
+    status?: StatusValue | "Pending";
+    group_strings?: string;
+    locale?: string;
+    password?: string;
+}
+
 export type User = {
     id: string;
     uid: string;

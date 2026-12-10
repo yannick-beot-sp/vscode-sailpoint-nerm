@@ -25,9 +25,35 @@
     updateRow: (u: User) => void;
   }
 
+  const locales = [
+    "en",
+    "fr",
+    "es",
+    "de",
+    "fr-CA",
+    "zh-TW",
+    "pt-BR",
+    "ko",
+    "ja-JP",
+    "it",
+    "da",
+    "nl",
+  ];
   const userTypes = ["NeprofileUser", "NeaccessUser"];
+  const userTypeItems = [
+    { label: "Lifecycle User", value: "NeprofileUser" },
+    { label: "Portal User", value: "NeaccessUser" },
+  ];
 
   let { user = $bindable(), client, updateRow }: Props = $props();
+
+  // Keep the current value selectable even if it's not in the known list
+  const localeItems = [
+    { label: "", value: "" },
+    ...(user.locale && !locales.includes(user.locale) ? [user.locale] : [])
+      .concat(locales)
+      .map((x) => ({ label: x, value: x })),
+  ];
 
   let errorMessage = $state("");
   let statusChecked = $state(user.status === Status.Active);
@@ -44,6 +70,7 @@
       .required()
       .oneOf(Object.values(Status)),
     title: yup.string().label("Title").trim().notRequired(),
+    locale: yup.string().label("Locale").notRequired(),
   });
 
   const { form, setFields, touched, isValid, isSubmitting } = createForm({
@@ -128,8 +155,15 @@
   </div>
   <div class="flex flex-col mb-4">
     <Label for="type" class="label">Type</Label>
-    <Select name="type" required id="type" items={userTypes} />
+    <Select name="type" required id="type" items={userTypeItems} />
     <ValidationMessage for="type" let:messages={message}>
+      <span class="error">{message}</span>
+    </ValidationMessage>
+  </div>
+  <div class="flex flex-col mb-4">
+    <Label for="locale" class="label">Locale</Label>
+    <Select name="locale" id="locale" items={localeItems} />
+    <ValidationMessage for="locale" let:messages={message}>
       <span class="error">{message}</span>
     </ValidationMessage>
   </div>

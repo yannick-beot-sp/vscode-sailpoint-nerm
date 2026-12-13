@@ -4,6 +4,7 @@
     type PaginationState,
     type SortingState,
     type VisibilityState,
+    type RowSelectionState,
     getCoreRowModel,
     getFacetedRowModel,
     getFacetedUniqueValues,
@@ -39,6 +40,18 @@
     onColumnFiltersChange?: (filters: ColumnFiltersState) => void;
     /** Extra content displayed at the beginning of the toolbar (e.g. a "New" button) */
     toolbar?: Snippet;
+    /** Display a checkbox column to select rows (requires a `bulkActions` snippet to be useful) */
+    selectable?: boolean;
+    /**
+     * Actions applied to the selected rows. Only rows matching the current filters are provided.
+     */
+    bulkActions?: Snippet<[BulkContext<TData>]>;
+  };
+
+  type BulkContext<T> = {
+    /** Selected rows, restricted to the rows that match the current filters */
+    rows: T[];
+    clearSelection: () => void;
   };
 
   let {
@@ -51,6 +64,8 @@
     filters,
     onColumnFiltersChange,
     toolbar,
+    selectable = false,
+    bulkActions,
   }: Props = $props();
   let pagination = $state<PaginationState>(
     client.getPaginationState() ?? { pageIndex: 0, pageSize: 10 }
@@ -59,11 +74,21 @@
   let columnVisibility = $state<VisibilityState>(createVisibilityMap(columns));
   let columnFilters = $state<ColumnFiltersState>([]);
   let globalFilter = $state(client.getGlobalFilter());
+  let rowSelection = $state<RowSelectionState>({});
   const table = createSvelteTable({
     get data() {
       return data;
     },
     columns,
+    getRowId: (row: any, index: number) => row?.id ?? String(index),
+    enableRowSelection: selectable,
+    onRowSelectionChange: (updater) => {
+      if (typeof updater === "function") {
+        rowSelection = updater(rowSelection);
+      } else {
+        rowSelection = updater;
+      }
+    },
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(), // needed for client-side global filtering
     globalFilterFn: "includesString", // built-in filter function
@@ -131,6 +156,9 @@
       get columnFilters() {
         return columnFilters;
       },
+      get rowSelection() {
+        return rowSelection;
+      },
     },
     meta: {
       ...meta,
@@ -170,19 +198,56 @@
     }
   });
 
+  // All the rows matching the filters (all pages)
+  const filteredRows = $derived(
+    selectable ? table.getFilteredRowModel().rows : []
+  );
+  const selectedRows = $derived(
+    filteredRows.filter((r) => rowSelection[r.id]).map((r) => r.original)
+  );
+  const allSelected = $derived(
+    filteredRows.length > 0 && selectedRows.length === filteredRows.length
+  );
+  const someSelected = $derived(selectedRows.length > 0 && !allSelected);
+
+  function toggleAll(checked: boolean) {
+    const next = { ...rowSelection };
+    for (const r of filteredRows) {
+      if (checked) next[r.id] = true;
+      else delete next[r.id];
+    }
+    rowSelection = next;
+  }
+
+  function clearSelection() {
+    rowSelection = {};
+  }
+
   const isFiltered = $derived(table.getState().columnFilters.length > 0);
 </script>
 
 <div>
   <div class="flex items-center py-4">
     {@render toolbar?.()}
-    <Input
-      placeholder="Filter..."
-      value={globalFilter}
-      onChange={(e) => table.setGlobalFilter(String(e.target.value))}
-      oninput={(e) => table.setGlobalFilter(String(e.target.value))}
-      class="max-w-sm"
-    />
+    <div class="relative max-w-sm w-full">
+      <Input
+        placeholder="Filter..."
+        value={globalFilter}
+        onChange={(e) => table.setGlobalFilter(String(e.target.value))}
+        oninput={(e) => table.setGlobalFilter(String(e.target.value))}
+        class="pr-8"
+      />
+      {#if globalFilter}
+        <button
+          type="button"
+          aria-label="Clear search"
+          class="absolute right-2 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100"
+          onclick={() => table.setGlobalFilter("")}
+        >
+          <X class="h-4 w-4" />
+        </button>
+      {/if}
+    </div>
     {#if filters}
       {#each filters as filter}
         <DataTableFacetedFilter
@@ -192,14 +257,16 @@
         />
       {/each}
     {/if}
-    {#if isFiltered}
+    {#if isFiltered || globalFilter}
       <Button
-        variant="ghost"
-        onclick={() => table.resetColumnFilters()}
+        variant="link"
+        onclick={() => {
+          table.resetColumnFilters();
+          table.setGlobalFilter("");
+        }}
         class="h-8 px-2 lg:px-3"
       >
-        Reset
-        <X />
+        Clear Filter
       </Button>
     {/if}
     <Button
@@ -213,11 +280,46 @@
     <ChooseColumns {table} />
   </div>
 
+  {#if selectable && selectedRows.length > 0}
+    <div
+      class="flex flex-wrap items-center gap-2 rounded-md border bg-[var(--vscode-list-inactiveSelectionBackground,hsl(var(--muted)))] text-[var(--vscode-list-inactiveSelectionForeground,inherit)] px-3 py-2 mb-2"
+    >
+      <span class="text-sm font-medium">
+        {selectedRows.length} selected
+        <span class="opacity-70"
+          >(out of {filteredRows.length} matching the filters)</span
+        >
+      </span>
+      {#if !allSelected}
+        <Button variant="link" size="sm" onclick={() => toggleAll(true)}>
+          Select all {filteredRows.length}
+        </Button>
+      {/if}
+      <div class="ml-auto flex items-center gap-2">
+        {@render bulkActions?.({ rows: selectedRows, clearSelection })}
+        <Button variant="ghost" size="sm" onclick={clearSelection}>
+          Clear selection
+        </Button>
+      </div>
+    </div>
+  {/if}
+
   <div class="rounded-md border">
     <Table.Root>
       <Table.Header>
         {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <Table.Row>
+            {#if selectable}
+              <Table.Head class="w-8">
+                <input
+                  type="checkbox"
+                  aria-label="Select all rows matching the filters"
+                  checked={allSelected}
+                  indeterminate={someSelected}
+                  onchange={(e) => toggleAll(e.currentTarget.checked)}
+                />
+              </Table.Head>
+            {/if}
             {#each headerGroup.headers as header (header.id)}
               <Table.Head>
                 {#if !header.isPlaceholder}
@@ -233,7 +335,22 @@
       </Table.Header>
       <Table.Body>
         {#each table.getRowModel().rows as row (row.id)}
-          <Table.Row data-state={row.getIsSelected() && "selected"}>
+          <Table.Row data-state={rowSelection[row.id] && "selected"}>
+            {#if selectable}
+              <Table.Cell class="w-8">
+                <input
+                  type="checkbox"
+                  aria-label="Select row"
+                  checked={!!rowSelection[row.id]}
+                  onchange={(e) => {
+                    const next = { ...rowSelection };
+                    if (e.currentTarget.checked) next[row.id] = true;
+                    else delete next[row.id];
+                    rowSelection = next;
+                  }}
+                />
+              </Table.Cell>
+            {/if}
             {#each row.getVisibleCells() as cell (cell.id)}
               <Table.Cell>
                 <FlexRender
@@ -245,7 +362,7 @@
           </Table.Row>
         {:else}
           <Table.Row>
-            <Table.Cell colspan={columns.length} class="h-24 text-center">
+            <Table.Cell colspan={columns.length + (selectable ? 1 : 0)} class="h-24 text-center">
               No results.
             </Table.Cell>
           </Table.Row>

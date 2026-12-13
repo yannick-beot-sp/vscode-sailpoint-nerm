@@ -8,6 +8,7 @@
   import type { AttributeWithOptions } from "src/model/Attribute";
   import ActionEdit from "./action-edit.svelte";
   import { filters } from "./faceted-filters";
+  import BulkActions from "./bulk-actions.svelte";
 
   type Props = {
     profileTypeId: string;
@@ -60,6 +61,18 @@
     //Using map (creates a new array)
     profiles = profiles.map((profile) => (profile.id === p.id ? p : profile));
   }
+
+  function bulkUpdated(updated: Profile[]) {
+    const byId = new Map(updated.map((p) => [p.id, p]));
+    profiles = profiles.map((p) => byId.get(p.id) ?? p);
+    client.setData(profiles);
+  }
+
+  function bulkDeleted(ids: string[]) {
+    const removed = new Set(ids);
+    profiles = profiles.filter((p) => !removed.has(p.id));
+    client.setData(profiles);
+  }
 </script>
 
 {#if loading}
@@ -75,7 +88,19 @@
     refresh={getData}
     tableId={`profiles/${profileTypeId}`}
     {filters}
-  />
+    selectable
+  >
+    {#snippet bulkActions({ rows, clearSelection })}
+      <BulkActions
+        {rows}
+        {client}
+        {attributes}
+        {clearSelection}
+        onUpdated={bulkUpdated}
+        onDeleted={bulkDeleted}
+      />
+    {/snippet}
+  </DataTable>
 {/if}
 
 {#if profile}

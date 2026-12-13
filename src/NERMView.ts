@@ -1,13 +1,15 @@
 import * as vscode from 'vscode';
 import * as constants from './constants';
 import { IStoredNode, TreeService } from './services/TreeService';
-import { BaseTreeItem, FolderTreeItem, LinkTreeItem, ProfileTreeItem, TenantTreeItem } from './models/TreeModel';
+import { BaseTreeItem, FolderTreeItem, IscFolderTreeItem, IscTenantTreeItem, LinkTreeItem, ProfileTreeItem, TenantTreeItem } from './models/TreeModel';
 import { TreeConvert } from './services/TreeConvert';
 import { TenantService } from './services/TenantService';
 import { isBlank, isEmpty } from './utils/stringUtils';
 import { NERMClientFactory } from './services/NERMClientFactory';
 import { confirm } from './utils/vsCodeHelpers';
 import { Panel } from './Panel';
+import { ISCExtensionClient } from './iscextension/iscextension-client';
+import { FolderTreeNode, TenantInfo, isTenantInfo } from './iscextension/model';
 
 export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.TreeDragAndDropController<BaseTreeItem> {
     private _onDidChangeTreeData: vscode.EventEmitter<(BaseTreeItem | undefined)[] | undefined> = new vscode.EventEmitter<BaseTreeItem[] | undefined>();
@@ -21,6 +23,8 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
     private readonly treeService: TreeService
     private readonly tenantService: TenantService
     private readonly clientFactory: NERMClientFactory
+    private readonly iscExtensionClient = new ISCExtensionClient()
+    private readonly iscNermUrls = new Map<string, Promise<string | undefined>>()
 
     private readonly extensionUri: vscode.Uri
 
@@ -47,7 +51,7 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
         context.subscriptions.push(
             vscode.commands.registerCommand(constants.RENAME, this.rename, this));
         context.subscriptions.push(
-            vscode.commands.registerCommand(constants.REFRESH, this.refresh, this));
+            vscode.commands.registerCommand(constants.REFRESH, (node?: BaseTreeItem) => { this.iscNermUrls.clear(); this.refresh(node) }));
         context.subscriptions.push(
             vscode.commands.registerCommand(constants.REMOVE, this.remove, this));
 
@@ -67,6 +71,8 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
         this.tenantService = new TenantService(context.secrets)
         this.clientFactory = new NERMClientFactory(this.treeService, this.tenantService)
         this.extensionUri = context.extensionUri
+
+        this.iscExtensionClient.register(() => this.refresh())
     }
 
     ////////////////////////////////
@@ -79,6 +85,9 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
 
     public async getChildren(element?: BaseTreeItem): Promise<BaseTreeItem[]> {
         let nodes: IStoredNode[] = []
+        if (element instanceof IscFolderTreeItem) {
+            return await this._toIscItems(this.iscExtensionClient.getChildren(element.id), element.id)
+        }
         if (element) {
             if (element.getChildren) {
                 return await element.getChildren(this.clientFactory)
@@ -86,7 +95,10 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
                 nodes = this.treeService.getChildren(element.id!)
             }
         } else {
-            nodes = this.treeService.getRoots()
+            // Same folders and tenants as the ISC extension (only those having NERM), then the local ones (API key)
+            const iscRoots = await this._toIscItems(this.iscExtensionClient.getRoots(), undefined)
+            const localRoots = this.treeService.getRoots().map(x => this._getNode(x.id, x))
+            return [...iscRoots, ...localRoots]
         }
         return nodes?.map(x => this._getNode(x.id, x)) ?? []
     }
@@ -96,7 +108,7 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
     }
 
     public getParent(element: BaseTreeItem): BaseTreeItem | undefined {
-        if (element.parentId) {
+        if (element.parentId && (this.nodes.has(element.parentId) || this.treeService.get(element.parentId))) {
             return this._getNode(element.parentId)
         }
         return undefined
@@ -212,7 +224,7 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
             ignoreFocusOut: true,
             placeHolder: '***',
             prompt: 'Enter the API key.',
-            title: 'New Tenant (2/3)',
+            title: 'New Tenant (3/3)',
             validateInput: text => {
                 const regex = new RegExp('^([a-f0-9]{32})|(ne-[A-Za-z0-9]+)$');
                 if (regex.test(text)) {
@@ -245,7 +257,8 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
             parentId: element?.id,
             label: tenantDisplayName!,
             type: "TENANT",
-            baseUrl: baseUrl
+            baseUrl: baseUrl,
+            authType: "apiKey"
         }, element)
         vscode.window.showInformationMessage(`Tenant ${tenantDisplayName} successfully added`)
     }
@@ -276,14 +289,9 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
         }
         const tenantInfo = this.treeService.get(tenantId)
 
-        const apiKey = await this.tenantService.get(tenantId)
+        if (!tenantInfo) { return }
 
-        if (!tenantInfo || !apiKey) { return }
-
-        const client = await this.clientFactory.getClient({
-            baseUrl: tenantInfo.baseUrl!,
-            token: apiKey
-        })
+        const client = await this.clientFactory.getClient({ tenantId })
 
         if (profileTypeId) {
             const profileType = await client.getProfileType(profileTypeId)
@@ -354,6 +362,71 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
     /////////////////////////////
     //#region Private methods
     /////////////////////////////
+
+    /**
+     * Converts nodes of the ISC extension. Tenants are checked in parallel and
+     * only the ones with NERM are kept. Folders without NERM tenant are hidden.
+     */
+    private async _toIscItems(nodes: Array<TenantInfo | FolderTreeNode>, parentId: string | undefined): Promise<BaseTreeItem[]> {
+        const items = await Promise.all(nodes.map(async (x): Promise<BaseTreeItem | undefined> => {
+            if (isTenantInfo(x)) {
+                const baseUrl = await this._getNermUrl(x)
+                if (!baseUrl) { return undefined }
+                const item = new IscTenantTreeItem({ id: x.id, label: x.name, parentId, baseUrl })
+                this.nodes.set(x.id, item)
+                return item
+            }
+            if (!(await this._hasNerm(x))) { return undefined }
+            const item = new IscFolderTreeItem({ id: x.id, label: x.name, parentId })
+            this.nodes.set(x.id, item)
+            return item
+        }))
+        return items.filter((x): x is BaseTreeItem => x !== undefined)
+    }
+
+    private async _hasNerm(folder: FolderTreeNode): Promise<boolean> {
+        const children = folder.children ?? this.iscExtensionClient.getChildren(folder.id)
+        const results = await Promise.all(children.map(async x =>
+            isTenantInfo(x) ? !!(await this._getNermUrl(x)) : await this._hasNerm(x)))
+        return results.some(x => x)
+    }
+
+    /**
+     * Gets (and caches) the NERM URL of an ISC tenant and registers the corresponding node
+     * so that authentication, table states, etc. work like for any other tenant.
+     */
+    private _getNermUrl(tenant: TenantInfo): Promise<string | undefined> {
+        let promise = this.iscNermUrls.get(tenant.id)
+        if (!promise) {
+            promise = (async () => {
+                try {
+                    const apiUrl = await this.iscExtensionClient.getNermApiUrl(tenant)
+                    if (!apiUrl) { return undefined }
+                    const baseUrl = apiUrl.endsWith('/') ? apiUrl : apiUrl + '/'
+                    const existing = this.treeService.get(tenant.id)
+                    if (existing?.baseUrl !== baseUrl || existing?.label !== tenant.name) {
+                        await this.treeService.addOrUpdate({
+                            ...existing,
+                            id: tenant.id,
+                            label: tenant.name,
+                            type: "TENANT",
+                            baseUrl,
+                            authType: "isc",
+                            iscTenantId: tenant.id,
+                            iscManaged: true
+                        })
+                    }
+                    return baseUrl
+                } catch (error) {
+                    console.error(`Could not get NERM URL for ISC tenant ${tenant.name}`, error)
+                    this.iscNermUrls.delete(tenant.id) // do not cache failures
+                    return undefined
+                }
+            })()
+            this.iscNermUrls.set(tenant.id, promise)
+        }
+        return promise
+    }
 
     async _addNode(node: IStoredNode, parent: BaseTreeItem | undefined) {
         await this.treeService.addOrUpdate(node)

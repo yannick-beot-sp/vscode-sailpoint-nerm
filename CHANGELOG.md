@@ -9,6 +9,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ### Added
 
+- Use ISC Extension authentication
 - Manage delegation of users
 - New command for role creation
 - New command for user creation
@@ -16,6 +17,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - New command to copy profile type ID
 - Add filter for roles based on type
 - Add filter for profile attributes
+- Bulk actions on profiles: delete them, change their status or set attributes
 
 ### Fixed
 

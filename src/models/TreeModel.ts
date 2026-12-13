@@ -195,3 +195,18 @@ export class ProfileTreeItem extends LinkTreeItem {
     }
     iconPath = new vscode.ThemeIcon("extensions");
 }
+
+/**
+ * Folder coming from the ISC extension
+ */
+export class IscFolderTreeItem extends FolderTreeItem {
+    contextValue = "isc-folder"
+}
+
+/**
+ * Tenant coming from the ISC extension. Authentication uses its PAT/OAuth credentials.
+ * The NERM base URL is configured on first use.
+ */
+export class IscTenantTreeItem extends TenantTreeItem {
+    contextValue = "isc-tenant"
+}

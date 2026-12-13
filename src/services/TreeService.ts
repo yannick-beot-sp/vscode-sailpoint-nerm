@@ -3,6 +3,7 @@ import { compareByLabel } from "../utils/compare"
 
 const KEY_PREFIX = "TREE_"
 
+export type AuthType = "apiKey" | "isc"
 export type StoredNodeType = "FOLDER" | "TENANT"
 
 export type VisibilityState = Record<string, boolean>;
@@ -19,6 +20,12 @@ export interface IStoredNode {
     readonly type: StoredNodeType
     parentId?: string
     readonly baseUrl?: string
+    /** "apiKey" (default) or "isc" (PAT/OAuth through the ISC extension) */
+    readonly authType?: AuthType
+    /** ID of the tenant in the ISC extension when authType is "isc" */
+    readonly iscTenantId?: string
+    /** Node created for a tenant of the ISC extension. Not displayed as a local node */
+    readonly iscManaged?: boolean
     readOnly?: boolean
     tableViews?: Record<string, VisibilityState>
     tableColumnFilters?: Record<string, ColumnFiltersState>
@@ -30,9 +37,15 @@ export class StoredNode implements IStoredNode {
     public readonly type: StoredNodeType
     public parentId?: string
     public readonly baseUrl?: string
+    public readonly authType?: AuthType
+    public readonly iscTenantId?: string
+    public readonly iscManaged?: boolean
     public readOnly?: boolean
 
-    constructor({ id, label, type, parentId, baseUrl, readOnly }: IStoredNode) {
+    constructor({ id, label, type, parentId, baseUrl, readOnly, authType, iscTenantId, iscManaged }: IStoredNode) {
+        this.iscManaged = iscManaged
+        this.authType = authType
+        this.iscTenantId = iscTenantId
         this.id = id
         this.label = label
         this.type = type
@@ -54,7 +67,7 @@ export class TreeService {
             .filter(x => x.startsWith(KEY_PREFIX))
 
         return a.map(x => new StoredNode(this.storage.get<IStoredNode>(x)!))
-            .filter(x => x.isRoot)
+            .filter(x => x.isRoot && !x.iscManaged)
             .sort(compareByLabel)
     }
 
@@ -62,7 +75,7 @@ export class TreeService {
         return this.storage.keys()
             .filter(x => x.startsWith(KEY_PREFIX))
             .map(x => new StoredNode(this.storage.get<IStoredNode>(x)!))
-            .filter(x => x.parentId === id)
+            .filter(x => x.parentId === id && !x.iscManaged)
             .sort(compareByLabel)
     }
 

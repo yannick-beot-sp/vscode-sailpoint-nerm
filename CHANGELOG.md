@@ -17,6 +17,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - New command to copy profile type ID
 - Add filter for roles based on type
 - Add filter for profile attributes
+- Import users, roles and profiles from a CSV file
+- Export users, roles and profiles of a profile type to CSV
 - Bulk actions on profiles: delete them, change their status or set attributes
 
 ### Fixed

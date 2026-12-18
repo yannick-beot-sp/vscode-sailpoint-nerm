@@ -1,13 +1,17 @@
 import * as vscode from 'vscode';
 import * as constants from './constants';
 import { IStoredNode, TreeService } from './services/TreeService';
-import { BaseTreeItem, FolderTreeItem, IscFolderTreeItem, IscTenantTreeItem, LinkTreeItem, ProfileTreeItem, TenantTreeItem } from './models/TreeModel';
+import { BaseTreeItem, FolderTreeItem, IscFolderTreeItem, IscTenantTreeItem, LinkTreeItem, ProfileTreeItem, RolesTreeItem, TenantTreeItem, UsersTreeItem } from './models/TreeModel';
 import { TreeConvert } from './services/TreeConvert';
 import { TenantService } from './services/TenantService';
 import { isBlank, isEmpty } from './utils/stringUtils';
 import { NERMClientFactory } from './services/NERMClientFactory';
-import { confirm } from './utils/vsCodeHelpers';
+import { NERMClient } from './services/NERMClient';
+import { RoleImporter, UserImporter } from './commands/import/UserRoleImporters';
+import { chooseFile, confirm } from './utils/vsCodeHelpers';
 import { Panel } from './Panel';
+import { ProfilesExporter, RolesExporter, UsersExporter } from './commands/export/Exporters';
+import { ImportProfilesCommand, TenantChoice } from './commands/import/ImportProfilesCommand';
 import { ISCExtensionClient } from './iscextension/iscextension-client';
 import { FolderTreeNode, TenantInfo, isTenantInfo } from './iscextension/model';
 
@@ -62,6 +66,17 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
             vscode.commands.registerCommand(constants.COPY_PROFILE_TYPE_ID, this.copyProfileTypeId, this));
 
         context.subscriptions.push(
+            vscode.commands.registerCommand(constants.EXPORT_USERS_VIEW, (node: UsersTreeItem) =>
+                node instanceof UsersTreeItem && this.exportCsv(node, (factory, options) => new UsersExporter(factory, options))));
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.EXPORT_ROLES_VIEW, (node: RolesTreeItem) =>
+                node instanceof RolesTreeItem && this.exportCsv(node, (factory, options) => new RolesExporter(factory, options))));
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.EXPORT_PROFILES_VIEW, (node: ProfileTreeItem) =>
+                node instanceof ProfileTreeItem && this.exportCsv(node, (factory, options) => new ProfilesExporter(
+                    factory, options, { id: node.profileTypeId, name: node.label }))));
+
+        context.subscriptions.push(
             vscode.window.createTreeView(
                 constants.VIEW_CONTAINER_ID,
                 { treeDataProvider: this, showCollapseAll: true, canSelectMany: false, dragAndDropController: this })
@@ -71,6 +86,23 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
         this.tenantService = new TenantService(context.secrets)
         this.clientFactory = new NERMClientFactory(this.treeService, this.tenantService)
         this.extensionUri = context.extensionUri
+
+        const importProfilesCommand = new ImportProfilesCommand(
+            this.clientFactory,
+            () => this.getAllTenants(),
+            (tenantId) => this.treeService.get(tenantId)?.label ?? tenantId)
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.IMPORT_PROFILES_VIEW,
+                (node: ProfileTreeItem) => importProfilesCommand.executeFromTreeView(node)));
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.IMPORT_USERS_VIEW, (node: UsersTreeItem) =>
+                node instanceof UsersTreeItem && this.importCsv(node, (client, label, file) => new UserImporter(client, label, file))));
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.IMPORT_ROLES_VIEW, (node: RolesTreeItem) =>
+                node instanceof RolesTreeItem && this.importCsv(node, (client, label, file) => new RoleImporter(client, label, file))));
+        context.subscriptions.push(
+            vscode.commands.registerCommand(constants.IMPORT_PROFILES_EXPLORER,
+                (uri?: vscode.Uri) => importProfilesCommand.executeFromFile(uri)));
 
         this.iscExtensionClient.register(() => this.refresh())
     }
@@ -362,6 +394,73 @@ export class NERMView implements vscode.TreeDataProvider<BaseTreeItem>, vscode.T
     /////////////////////////////
     //#region Private methods
     /////////////////////////////
+
+    private async importCsv(
+        node: LinkTreeItem | undefined,
+        create: (client: NERMClient, tenantLabel: string, file: vscode.Uri) => { importFileWithProgression(): Promise<void> }
+    ): Promise<void> {
+        const tenantId = node?.parentId
+        if (!tenantId) { return }
+        const fileUri = await chooseFile('CSV files', 'csv')
+        if (fileUri === undefined) { return }
+        let client: NERMClient
+        try {
+            client = await this.clientFactory.getClient({ tenantId })
+        } catch (error: any) {
+            vscode.window.showErrorMessage(error?.message ?? String(error))
+            return
+        }
+        await create(client, this.treeService.get(tenantId)?.label ?? tenantId, fileUri).importFileWithProgression()
+    }
+
+    private async exportCsv(
+        node: LinkTreeItem | undefined,
+        create: (factory: NERMClientFactory, options: { tenantId: string, tenantLabel: string, tenantHost?: string }) => { execute(): Promise<void> }
+    ): Promise<void> {
+        const tenantId = node?.parentId
+        if (!tenantId) { return }
+        const tenant = this.treeService.get(tenantId)
+        let tenantHost: string | undefined
+        try { tenantHost = tenant?.baseUrl ? new URL(tenant.baseUrl).hostname : undefined } catch { /* ignore */ }
+        await create(this.clientFactory, {
+            tenantId,
+            tenantLabel: tenant?.label ?? tenantId,
+            tenantHost
+        }).execute()
+    }
+
+    /**
+     * Lists all the tenants (local ones and the ones of the ISC extension having NERM)
+     */
+    private async getAllTenants(): Promise<TenantChoice[]> {
+        const result: TenantChoice[] = []
+
+        const visitIsc = async (nodes: Array<TenantInfo | FolderTreeNode>, path: string[]): Promise<void> => {
+            await Promise.all(nodes.map(async x => {
+                if (isTenantInfo(x)) {
+                    if (await this._getNermUrl(x)) {
+                        result.push({ id: x.id, label: x.name, description: path.join(" / ") || undefined })
+                    }
+                } else {
+                    await visitIsc(x.children ?? this.iscExtensionClient.getChildren(x.id), [...path, x.name])
+                }
+            }))
+        }
+        await visitIsc(this.iscExtensionClient.getRoots(), [])
+
+        const visitLocal = (nodes: IStoredNode[], path: string[]) => {
+            for (const x of nodes) {
+                if (x.type === "TENANT") {
+                    result.push({ id: x.id, label: x.label, description: path.join(" / ") || undefined })
+                } else {
+                    visitLocal(this.treeService.getChildren(x.id), [...path, x.label])
+                }
+            }
+        }
+        visitLocal(this.treeService.getRoots(), [])
+
+        return result.sort((a, b) => a.label.localeCompare(b.label))
+    }
 
     /**
      * Converts nodes of the ISC extension. Tenants are checked in parallel and

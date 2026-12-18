@@ -156,6 +156,14 @@ export interface CreateRoleResponse {
     role: Role
 }
 
+export interface UpdateRoleRequest {
+    role: Partial<NewRole> & { id: string }
+}
+
+export interface UpdateRoleResponse {
+    role: Role
+}
+
 export interface UserRole {
     /**
     * uuid
@@ -657,4 +665,21 @@ export interface GetAttributeOptionsResponse extends PaginatedResponse {
      *  ID of an attribute for filtering
      */
     ne_attribute_options: AttributeOption[]
+}
+export interface NewProfile {
+    name?: string
+    profile_type_id: string
+    status?: string
+    /** Values by attribute uid. Multi-valued attributes use arrays */
+    attributes: {
+        [uid: string]: string | string[]
+    }
+}
+
+export interface CreateProfileRequest {
+    profile: NewProfile
+}
+
+export interface CreateProfileResponse {
+    profile: Profile
 }

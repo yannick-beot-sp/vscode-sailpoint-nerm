@@ -1,6 +1,6 @@
 import { AxiosInstance } from 'axios';
-import { AddDelegationRequest, AddDelegationResponse, Delegation, GetDelegationsRequest, GetDelegationsResponse, RemoveDelegationRequest } from '../models/API';
-import { CreateUserRequest, CreateUserResponse, CreateRoleRequest, CreateRoleResponse, AddUserRolePairingsRequest, AddUserRolePairingsResponse, Attribute, AttributeOption, DeleteProfileRequest, DeleteUserRequest, DeleteUserResponse, ErrorMessages, ErrorResponse, GetAttributeOptionsRequest, GetAttributeOptionsResponse, GetAttributesRequest, GetAttributesResponse, GetProfilesRequest, GetProfilesResponse, GetProfileTypeResponse, GetProfileTypesRequest, GetProfileTypesResponse, GetRolesRequest, GetRolesResponse, GetUserRolePairingsRequest, GetUserRolePairingsResponse, GetUsersRequest, GetUsersResponse, isError, PaginatedData, Profile, ProfileType, RemoveUserRolePairingsRequest, RemoveUserRolePairingsResponse, Role, UpdateProfileRequest, UpdateProfileResponse, UpdateUserRequest, UpdateUserResponse, User, UserRole } from '../models/API';
+import { CreateProfileRequest, CreateProfileResponse, AddDelegationRequest, AddDelegationResponse, Delegation, GetDelegationsRequest, GetDelegationsResponse, RemoveDelegationRequest } from '../models/API';
+import { CreateUserRequest, CreateUserResponse, CreateRoleRequest, CreateRoleResponse, UpdateRoleRequest, UpdateRoleResponse, AddUserRolePairingsRequest, AddUserRolePairingsResponse, Attribute, AttributeOption, DeleteProfileRequest, DeleteUserRequest, DeleteUserResponse, ErrorMessages, ErrorResponse, GetAttributeOptionsRequest, GetAttributeOptionsResponse, GetAttributesRequest, GetAttributesResponse, GetProfilesRequest, GetProfilesResponse, GetProfileTypeResponse, GetProfileTypesRequest, GetProfileTypesResponse, GetRolesRequest, GetRolesResponse, GetUserRolePairingsRequest, GetUserRolePairingsResponse, GetUsersRequest, GetUsersResponse, isError, PaginatedData, Profile, ProfileType, RemoveUserRolePairingsRequest, RemoveUserRolePairingsResponse, Role, UpdateProfileRequest, UpdateProfileResponse, UpdateUserRequest, UpdateUserResponse, User, UserRole } from '../models/API';
 
 export class NERMClient {
     constructor(private readonly axios: AxiosInstance) {
@@ -37,6 +37,11 @@ export class NERMClient {
 
     public async createRole(request: CreateRoleRequest): Promise<Role> {
         const response = await this.axios.post<CreateRoleResponse>("role", request)
+        return response.data.role
+    }
+
+    public async updateRole(request: UpdateRoleRequest): Promise<Role> {
+        const response = await this.axios.patch<UpdateRoleResponse>(`roles/${request.role.id}`, request)
         return response.data.role
     }
 
@@ -217,6 +222,13 @@ export class NERMClient {
             _metadata: response.data._metadata,
             data: response.data.profiles
         }
+    }
+
+    public async createProfile(request: CreateProfileRequest): Promise<Profile> {
+        // The API expects a "profiles" array
+        const response = await this.axios.post<any>("profiles", { profiles: [request.profile] })
+        const data = response.data
+        return data?.profile ?? data?.profiles?.[0] ?? data
     }
 
     public async deleteProfile(request: DeleteProfileRequest): Promise<void> {

@@ -100,6 +100,34 @@
         "command": "vscode-sailpoint-nerm.copy.profile-type-id",
         "title": "Copy profile type id",
         "icon": "$(copy)"
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.import.profiles.view",
+        "title": "Import profiles CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.import.profiles.explorer",
+        "title": "NERM: Import profiles CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.import.users.view",
+        "title": "Import users CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.import.roles.view",
+        "title": "Import roles CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.export.users.view",
+        "title": "Export users CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.export.roles.view",
+        "title": "Export roles CSV..."
+      },
+      {
+        "command": "vscode-sailpoint-nerm.csv.export.profiles.view",
+        "title": "Export profiles CSV..."
       }
     ],
     "menus": {
@@ -130,6 +158,34 @@
         },
         {
           "command": "vscode-sailpoint-nerm.copy.profile-type-id",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.profiles.view",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.profiles.explorer",
+          "when": "resourceLangId == csv || resourceExtname == .csv"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.users.view",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.roles.view",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.users.view",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.roles.view",
+          "when": "never"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.profiles.view",
           "when": "never"
         }
       ],
@@ -170,8 +226,66 @@
         {
           "command": "vscode-sailpoint-nerm.copy.profile-type-id",
           "when": "view == vscode-sailpoint-nerm.view && viewItem == profile"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.profiles.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == profile"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.users.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == users"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.roles.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == roles"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.users.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == users"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.roles.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == roles"
+        },
+        {
+          "command": "vscode-sailpoint-nerm.csv.export.profiles.view",
+          "when": "view == vscode-sailpoint-nerm.view && viewItem == profile"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.profiles.explorer",
+          "when": "resourceExtname == .csv",
+          "group": "nerm"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "vscode-sailpoint-nerm.csv.import.profiles.explorer",
+          "when": "resourceLangId == csv || resourceExtname == .csv",
+          "group": "nerm"
         }
       ]
+    },
+    "configuration": {
+      "title": "SailPoint Non-Employee Risk Management",
+      "properties": {
+        "vscode-sailpoint-nerm.report.users.filename": {
+          "type": "string",
+          "default": "%x/%T/Users-%y%M%d-%h%m%s.csv",
+          "markdownDescription": "Proposed file name for the export of users. Variables: `%u` home dir, `%w` workspace folder, `%x` workspace folder or home dir, `%y` `%M` `%d` `%h` `%m` `%s` date and time (UTC), `%t` tenant host, `%T` tenant label."
+        },
+        "vscode-sailpoint-nerm.report.roles.filename": {
+          "type": "string",
+          "default": "%x/%T/Roles-%y%M%d-%h%m%s.csv",
+          "markdownDescription": "Proposed file name for the export of roles. Same variables as for users."
+        },
+        "vscode-sailpoint-nerm.report.profiles.filename": {
+          "type": "string",
+          "default": "%x/%T/Profiles-%S-%y%M%d-%h%m%s.csv",
+          "markdownDescription": "Proposed file name for the export of profiles. Same variables as for users, plus `%S` the profile type name."
+        }
+      }
     }
   },
   "scripts": {
@@ -204,6 +318,7 @@
   },
   "dependencies": {
     "axios": "^1.15.2",
+    "csv-parse": "^7.0.3",
     "vscode-sailpoint-nerm": "file:"
   },
   "allowScripts": {

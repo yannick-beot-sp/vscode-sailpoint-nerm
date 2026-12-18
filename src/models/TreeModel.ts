@@ -137,6 +137,7 @@ export class UsersTreeItem extends LinkTreeItem {
             path: "/users"
         });
     }
+    contextValue = "users"
     iconPath = new vscode.ThemeIcon("person");
 }
 
@@ -150,6 +151,7 @@ export class RolesTreeItem extends LinkTreeItem {
             path: "/roles"
         });
     }
+    contextValue = "roles"
     iconPath = new vscode.ThemeIcon("account");
 }
 
